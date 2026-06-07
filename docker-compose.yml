@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: marketmind_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persists the SQLite database in the backend/data host directory
+      - ./backend/data:/app/data
+    environment:
+      - DATABASE_URL=sqlite:///./data/database.db
+      - JWT_SECRET=change_this_to_something_secure_in_production_987654321
+      - FINNHUB_API_KEY=
+      - ALPHAVANTAGE_API_KEY=
+      - COINGECKO_API_KEY=
+      - NEWS_API_KEY=
+      - HUGGINGFACE_API_KEY=
+      - OPENAI_API_KEY=
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: marketmind_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
